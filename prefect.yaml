@@ -1,0 +1,21 @@
+name: mini-crypto-pipeline
+prefect-version: ">=2.10.0"
+deployments:
+  - name: fetch-process-save
+    entrypoint: flows/pipeline.py:mini_crypto_pipeline
+    schedule:
+      interval: 300  # every 5 minutes
+      anchor_date: null
+    tags:
+      - crypto
+      - 5m
+  - name: hourly-report
+    entrypoint: flows/pipeline.py:mini_crypto_pipeline
+    schedule:
+      interval: 3600
+      anchor_date: null
+    tags:
+      - crypto
+      - hourly
+    parameters: {}
+

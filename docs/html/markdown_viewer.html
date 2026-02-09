@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown / Mermaid 預覽器</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        window.mermaid = mermaid;
+        mermaid.initialize({ 
+            startOnLoad: false, 
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20,
+                rankSpacing: 80,
+                nodeSpacing: 50
+            },
+            graph: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            padding: 30px 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #7c3aed;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .file-path {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 0.9em;
+            min-width: 300px;
+        }
+        
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+        
+        .editor-panel, .preview-panel {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+        
+        .editor-panel {
+            background: #f8f9fa;
+            border-right: 2px solid #e9ecef;
+        }
+        
+        .preview-panel {
+            background: white;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+            border: none;
+            background: transparent;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+        
+        .preview-content {
+            line-height: 1.8;
+        }
+        
+        .preview-content h1, .preview-content h2, .preview-content h3 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #8b5cf6;
+        }
+        
+        .preview-content code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        .preview-content pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .preview-content pre code {
+            background: transparent;
+            padding: 0;
+        }
+        
+        .mermaid-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #c62828;
+        }
+        
+        .info-message {
+            background: #f3e8ff;
+            color: #7c3aed;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #8b5cf6;
+        }
+        
+        .info-message code {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        .error-message code {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 Markdown / Mermaid 預覽器</h1>
+            <p>支援預覽 .md 和 .mmd 檔案</p>
+        </header>
+        
+        <div class="controls">
+            <div class="file-input-wrapper">
+                <button class="btn">選擇檔案</button>
+                <input type="file" id="fileInput" accept=".md,.mmd,.txt" />
+            </div>
+            <input type="text" id="filePath" class="file-path" placeholder="或輸入檔案路徑（相對於 docs/ 目錄）" />
+            <button class="btn" onclick="loadFile()">載入檔案</button>
+            <button class="btn btn-secondary" onclick="clearContent()">清除</button>
+        </div>
+        
+        <div class="content-wrapper">
+            <div class="editor-panel">
+                <h3>📝 原始內容</h3>
+                <textarea id="editor" placeholder="選擇檔案或輸入內容..."></textarea>
+            </div>
+            <div class="preview-panel">
+                <h3>👁️ 預覽</h3>
+                <div id="preview" class="preview-content"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const fileInput = document.getElementById('fileInput');
+        const filePath = document.getElementById('filePath');
+        
+        // 從 URL 參數取得檔案路徑並自動載入
+        const urlParams = new URLSearchParams(window.location.search);
+        const fileParam = urlParams.get('file');
+        if (fileParam) {
+            filePath.value = fileParam;
+            // 自動載入檔案
+            setTimeout(() => {
+                loadFileFromPath(fileParam);
+            }, 100);
+        }
+        
+        // 檔案選擇器
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    editor.value = e.target.result;
+                    filePath.value = file.name;
+                    updatePreview();
+                };
+                reader.readAsText(file);
+            }
+        });
+        
+        // 編輯器內容變更時自動預覽
+        editor.addEventListener('input', updatePreview);
+        
+        // 載入檔案
+        function loadFile() {
+            const path = filePath.value.trim();
+            if (path) {
+                loadFileFromPath(path);
+            } else {
+                alert('請輸入檔案路徑');
+            }
+        }
+        
+        // 從路徑載入檔案
+        function loadFileFromPath(path) {
+            // 檢查是否在 file:// 協議下
+            if (window.location.protocol === 'file:') {
+                preview.innerHTML = `<div class="error-message">
+                    ⚠️ 檢測到 file:// 協議<br/>
+                    <br/>
+                    <strong>解決方案：</strong><br/>
+                    1. 使用 HTTP 伺服器啟動文件（推薦）<br/>
+                       <code>cd docs && python -m http.server 8080</code><br/>
+                       <code>然後訪問 http://localhost:8080/html/markdown_viewer.html?file=...</code><br/>
+                    <br/>
+                    2. 或使用「選擇檔案」按鈕選擇本地檔案<br/>
+                    <br/>
+                    <strong>當前路徑：</strong> ${path}
+                </div>`;
+                return;
+            }
+            
+            // 處理相對路徑
+            let fileUrl = path;
+            if (!path.startsWith('http') && !path.startsWith('/')) {
+                // 相對路徑，從 html/ 目錄開始
+                if (path.startsWith('../')) {
+                    fileUrl = path;
+                } else {
+                    fileUrl = '../' + path;
+                }
+            }
+            
+            // 顯示載入中
+            preview.innerHTML = '<div class="info-message">⏳ 正在載入檔案: ' + fileUrl + '...</div>';
+            
+            fetch(fileUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.text();
+                })
+                .then(content => {
+                    editor.value = content;
+                    filePath.value = path;
+                    updatePreview();
+                })
+                .catch(error => {
+                    // 提供更詳細的錯誤信息和解決方案
+                    const currentProtocol = window.location.protocol;
+                    const currentHost = window.location.host;
+                    const currentPath = window.location.pathname;
+                    
+                    let errorMsg = `<div class="error-message">
+                        ❌ 無法載入檔案: ${error.message}<br/>
+                        <br/>
+                        <strong>檔案路徑：</strong> ${fileUrl}<br/>
+                        <strong>當前協議：</strong> ${currentProtocol}<br/>
+                        <strong>當前位置：</strong> ${currentPath}<br/>
+                        <br/>
+                        <strong>解決方案：</strong><br/>
+                    `;
+                    
+                    if (currentProtocol === 'file:') {
+                        errorMsg += `
+                        1. <strong>使用 HTTP 伺服器（推薦）</strong><br/>
+                           <code>cd docs</code><br/>
+                           <code>python -m http.server 8080</code><br/>
+                           <code>然後訪問 http://localhost:8080/html/markdown_viewer.html?file=${path}</code><br/>
+                        <br/>
+                        2. <strong>或使用「選擇檔案」按鈕</strong>選擇本地檔案<br/>
+                        `;
+                    } else {
+                        errorMsg += `
+                        1. 確認檔案路徑是否正確<br/>
+                        2. 確認檔案存在於 <code>docs/${path.replace('../', '')}</code><br/>
+                        3. 檢查 HTTP 伺服器是否正確啟動<br/>
+                        4. 或使用「選擇檔案」按鈕選擇本地檔案<br/>
+                        `;
+                    }
+                    
+                    errorMsg += `
+                        <br/>
+                        <strong>常見路徑範例：</strong><br/>
+                        <code>開發規格書.md</code><br/>
+                        <code>diagram.mmd</code><br/>
+                    </div>`;
+                    
+                    preview.innerHTML = errorMsg;
+                });
+        }
+        
+        // 更新預覽
+        function updatePreview() {
+            const content = editor.value;
+            if (!content.trim()) {
+                preview.innerHTML = '<div class="info-message">💡 請選擇檔案或輸入內容</div>';
+                return;
+            }
+            
+            // 檢查是否為純 Mermaid 檔案（.mmd 檔案）
+            const trimmedContent = content.trim();
+            if (trimmedContent.startsWith('%%') && !trimmedContent.includes('```')) {
+                // 純 Mermaid 檔案，沒有 Markdown 格式
+                renderMermaid(content);
+            } else {
+                // Markdown 檔案，可能包含 Mermaid 程式碼區塊
+                renderMarkdown(content);
+            }
+        }
+        
+        // 渲染 Markdown
+        function renderMarkdown(content) {
+            try {
+                // 先處理 Mermaid 程式碼區塊，避免被 marked 解析
+                // 匹配 ```mermaid 開頭和 ``` 結尾的區塊
+                const mermaidRegex = /```mermaid\s*\n?([\s\S]*?)```/g;
+                const mermaidPlaceholders = [];
+                let mermaidIndex = 0;
+                let processedContent = content.replace(mermaidRegex, (match, code) => {
+                    const placeholder = `MERMAID_PLACEHOLDER_${mermaidIndex}`;
+                    mermaidPlaceholders[mermaidIndex] = code.trim();
+                    mermaidIndex++;
+                    return placeholder;
+                });
+                
+                // 解析 Markdown
+                const html = marked.parse(processedContent);
+                
+                // 替換 Mermaid 佔位符為實際的 Mermaid div
+                let finalHtml = html;
+                mermaidPlaceholders.forEach((code, index) => {
+                    const placeholder = `MERMAID_PLACEHOLDER_${index}`;
+                    // 不轉義，直接使用原始代碼（Mermaid 需要原始文本）
+                    finalHtml = finalHtml.replace(placeholder, `<div class="mermaid-container"><div class="mermaid">${code}</div></div>`);
+                });
+                
+                preview.innerHTML = finalHtml;
+                
+                // 渲染 Mermaid 圖表（使用 setTimeout 確保 DOM 更新）
+                setTimeout(() => {
+                    if (window.mermaid && window.mermaid.run) {
+                        window.mermaid.run();
+                    }
+                }, 300);
+            } catch (error) {
+                preview.innerHTML = `<div class="error-message">❌ Markdown 解析錯誤: ${error.message}<br/>詳細資訊：${error.stack}</div>`;
+            }
+        }
+        
+        // 渲染 Mermaid
+        function renderMermaid(content) {
+            preview.innerHTML = '<div class="mermaid-container"><div class="mermaid">' + content + '</div></div>';
+            // 使用 setTimeout 確保 DOM 更新後再渲染
+            setTimeout(() => {
+                if (window.mermaid && window.mermaid.run) {
+                    window.mermaid.run();
+                }
+            }, 100);
+        }
+        
+        // 清除內容
+        function clearContent() {
+            editor.value = '';
+            preview.innerHTML = '<div class="info-message">💡 請選擇檔案或輸入內容</div>';
+            filePath.value = '';
+            fileInput.value = '';
+        }
+        
+        // Enter 鍵載入檔案
+        filePath.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loadFile();
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,20 @@
+flowchart TD
+    Start([開始]) --> A[Step 1: Fetch Prices<br/>Binance / CoinGecko<br/>HTTPX 非同步請求<br/>Prefect task: retries=2]
+    A --> B[Step 2: Process Data<br/>Pydantic 驗證<br/>Pandas DataFrame<br/>計算漲跌幅]
+    B --> C[Step 3: Save to DB<br/>SQLAlchemy ORM<br/>SQLite 持久化]
+    C --> D[Step 4: Check & Notify<br/>檢查漲跌幅閾值<br/>>= 3%?]
+    D -->|Yes| E[發送通知<br/>LINE / Slack]
+    D -->|No| F[跳過通知]
+    E --> End([完成])
+    F --> End
+    End --> G[Prefect Deployment<br/>每 5 分鐘排程執行]
+    
+    style Start fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#fff
+    style A fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#fff
+    style B fill:#ec4899,stroke:#db2777,stroke-width:3px,color:#fff
+    style C fill:#10b981,stroke:#059669,stroke-width:3px,color:#fff
+    style D fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#fff
+    style E fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#fff
+    style F fill:#94a3b8,stroke:#64748b,stroke-width:2px,color:#fff
+    style End fill:#3b82f6,stroke:#2563eb,stroke-width:3px,color:#fff
+    style G fill:#6366f1,stroke:#4f46e5,stroke-width:3px,color:#fff

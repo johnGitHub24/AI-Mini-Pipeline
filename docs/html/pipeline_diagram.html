@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mini Pipeline - 工作流程圖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.5em;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+        
+        .version {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin: 40px 0;
+        }
+        
+        .section h2 {
+            color: #8b5cf6;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #8b5cf6;
+        }
+        
+        .mermaid-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+            overflow-x: auto;
+        }
+        
+        .step-info {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #8b5cf6;
+        }
+        
+        .step-info h3 {
+            color: #8b5cf6;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-info ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .step-info li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .step-info li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2ca02c;
+            font-weight: bold;
+        }
+        
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .tech-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .tech-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-color: #8b5cf6;
+        }
+        
+        .tech-card h4 {
+            color: #8b5cf6;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .tech-card p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .preview-section {
+            background: #f3e8ff;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .preview-section h2 {
+            color: #7c3aed;
+            margin-bottom: 20px;
+        }
+        
+        .preview-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .preview-btn {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #8b5cf6;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: block;
+        }
+        
+        .preview-btn:hover {
+            background: #ede9fe;
+            border-color: #8b5cf6;
+            transform: translateY(-2px);
+        }
+        
+        .quick-links {
+            background: #f3e8ff;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .quick-links h2 {
+            color: #7c3aed;
+            margin-bottom: 20px;
+        }
+        
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .link-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #8b5cf6;
+            font-weight: bold;
+            text-align: center;
+            transition: background 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .link-item:hover {
+            background: #ede9fe;
+            border-color: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🟣 AI Mini Pipeline</h1>
+            <div class="subtitle">工作流程圖與系統架構</div>
+            <div class="version">幣價抓取 × 處理 × 存檔 × 通知</div>
+        </header>
+        
+        <div class="content">
+            <!-- 工作流程圖 -->
+            <div class="section">
+                <h2>🔄 工作流程圖</h2>
+                <div class="mermaid-container">
+                    <div class="mermaid">
+flowchart TD
+    Start([開始]) --> A[Step 1: Fetch Prices<br/>Binance / CoinGecko<br/>HTTPX 非同步請求<br/>Prefect task: retries=2]
+    A --> B[Step 2: Process Data<br/>Pydantic 驗證<br/>Pandas DataFrame<br/>計算漲跌幅]
+    B --> C[Step 3: Save to DB<br/>SQLAlchemy ORM<br/>SQLite 持久化]
+    C --> D[Step 4: Check & Notify<br/>檢查漲跌幅閾值<br/>>= 3%?]
+    D -->|Yes| E[發送通知<br/>LINE / Slack]
+    D -->|No| F[跳過通知]
+    E --> End([完成])
+    F --> End
+    End --> G[Prefect Deployment<br/>每 5 分鐘排程執行]
+    
+    classDef startStyle fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#fff
+    classDef fetchStyle fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#fff
+    classDef processStyle fill:#ec4899,stroke:#db2777,stroke-width:3px,color:#fff
+    classDef dbStyle fill:#10b981,stroke:#059669,stroke-width:3px,color:#fff
+    classDef notifyStyle fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#fff
+    classDef skipStyle fill:#94a3b8,stroke:#64748b,stroke-width:2px,color:#fff
+    classDef endStyle fill:#3b82f6,stroke:#2563eb,stroke-width:3px,color:#fff
+    classDef scheduleStyle fill:#6366f1,stroke:#4f46e5,stroke-width:3px,color:#fff
+    
+    class Start startStyle
+    class A fetchStyle
+    class B processStyle
+    class C dbStyle
+    class D notifyStyle
+    class E notifyStyle
+    class F skipStyle
+    class End endStyle
+    class G scheduleStyle
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 流程步驟說明 -->
+            <div class="section">
+                <h2>📋 流程步驟說明</h2>
+                
+                <div class="step-info">
+                    <h3>📡 Step 1: 幣價抓取 (fetch_prices.py)</h3>
+                    <ul>
+                        <li><strong>技術：</strong> HTTPX 非同步請求</li>
+                        <li><strong>API：</strong> Binance API（優先） / CoinGecko API（降級）</li>
+                        <li><strong>功能：</strong> 抓取 BTC/ETH 價格，支援自動重試和緩存</li>
+                        <li><strong>配置：</strong> retries=2, retry_delay_seconds=5</li>
+                    </ul>
+                </div>
+                
+                <div class="step-info">
+                    <h3>⚙️ Step 2: 資料處理 (process_data.py)</h3>
+                    <ul>
+                        <li><strong>技術：</strong> Pydantic 驗證 + Pandas DataFrame</li>
+                        <li><strong>功能：</strong> 驗證資料格式，計算變化百分比</li>
+                        <li><strong>計算：</strong> change_percent = (price - previous_price) / previous_price * 100</li>
+                        <li><strong>輸出：</strong> 包含 timestamp, price, change_percent 的 DataFrame</li>
+                    </ul>
+                </div>
+                
+                <div class="step-info">
+                    <h3>💾 Step 3: 資料庫儲存 (save_to_db.py)</h3>
+                    <ul>
+                        <li><strong>技術：</strong> SQLAlchemy ORM + SQLite</li>
+                        <li><strong>功能：</strong> 將處理後的資料持久化到資料庫</li>
+                        <li><strong>特性：</strong> 交易管理、錯誤回滾、索引優化</li>
+                        <li><strong>資料表：</strong> prices (id, symbol, price, timestamp, change_percent)</li>
+                    </ul>
+                </div>
+                
+                <div class="step-info">
+                    <h3>🔔 Step 4: 異常通知 (notify.py)</h3>
+                    <ul>
+                        <li><strong>技術：</strong> LINE Notify API / Slack Webhook</li>
+                        <li><strong>觸發條件：</strong> 價格變化超過 3%（可調整）</li>
+                        <li><strong>功能：</strong> 自動發送通知到 LINE 或 Slack</li>
+                        <li><strong>配置：</strong> 透過環境變數設定 Token 或 Webhook URL</li>
+                        <li><strong>執行時機：</strong> 在資料儲存到資料庫<strong>之後</strong>執行</li>
+                    </ul>
+                </div>
+                
+                <div class="step-info">
+                    <h3>🔄 Prefect 編排與排程</h3>
+                    <ul>
+                        <li><strong>技術：</strong> Prefect 3.6+ Flow Orchestration</li>
+                        <li><strong>執行方式：</strong> <strong>順序執行</strong>，每個步驟必須等待前一個步驟完成</li>
+                        <li><strong>排程：</strong> 每 5 分鐘執行一次（fetch-process-save）</li>
+                        <li><strong>報表：</strong> 每小時產生一次報表（hourly-report）</li>
+                        <li><strong>功能：</strong> 重試機制、緩存、日誌記錄、執行監控</li>
+                    </ul>
+                </div>
+                
+                <div class="step-info" style="background: #fff3cd; border-left-color: #ffc107;">
+                    <h3>⚠️ 重要說明：執行順序</h3>
+                    <ul>
+                        <li><strong>順序執行：</strong> 所有步驟是<strong>順序執行</strong>，不是並行執行</li>
+                        <li><strong>資料流向：</strong> Fetch Prices → Process Data → Save to DB → Notify</li>
+                        <li><strong>依賴關係：</strong> 每個步驟依賴前一個步驟的輸出</li>
+                        <li><strong>錯誤處理：</strong> 任何步驟失敗，Prefect 會自動重試（根據配置）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 技術棧 -->
+            <div class="section">
+                <h2>🛠️ 技術棧</h2>
+                <div class="tech-stack">
+                    <div class="tech-card">
+                        <h4>工作流引擎</h4>
+                        <p>Prefect 2.10+<br/>流程編排<br/>重試機制<br/>緩存與排程</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4>HTTP 客戶端</h4>
+                        <p>HTTPX<br/>非同步請求<br/>自動降級<br/>錯誤處理</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4>資料處理</h4>
+                        <p>Pandas<br/>DataFrame 操作<br/>資料計算<br/>時間序列</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4>資料驗證</h4>
+                        <p>Pydantic<br/>型別安全<br/>資料驗證<br/>模型定義</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4>資料庫</h4>
+                        <p>SQLAlchemy<br/>ORM 操作<br/>SQLite<br/>交易管理</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4>通知服務</h4>
+                        <p>LINE Notify<br/>Slack Webhook<br/>異常通知<br/>多管道支援</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 文件預覽 -->
+            <div class="preview-section">
+                <h2>📄 相關文件預覽</h2>
+                <div class="preview-buttons">
+                    <a href="markdown_viewer.html?file=../開發規格書.md" class="preview-btn">
+                        📋 開發規格書
+                    </a>
+                    <a href="markdown_viewer.html?file=../diagram.mmd" class="preview-btn">
+                        📊 流程圖 Mermaid
+                    </a>
+                    <a href="markdown_viewer.html" class="preview-btn">
+                        📄 Markdown 預覽器
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 快速連結 -->
+            <div class="quick-links">
+                <h2>🔗 快速連結</h2>
+                <div class="link-grid">
+                    <a href="../index.html" class="link-item">文件索引</a>
+                    <a href="markdown_viewer.html?file=../開發規格書.md" class="link-item">開發規格書</a>
+                    <a href="markdown_viewer.html?file=../diagram.mmd" class="link-item">流程圖</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        window.mermaid = mermaid;
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20,
+                rankSpacing: 80,
+                nodeSpacing: 50
+            },
+            graph: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+</body>
+</html>
+
